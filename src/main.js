@@ -6,6 +6,8 @@ import { sizesFor, sizeLabel, validCombo, parsePostcode, validateEnquiry, london
 /* Set at build time. Empty until the production domain is confirmed. */
 const SITE_URL = (import.meta.env.VITE_SITE_URL || '').replace(/\/+$/, '')
 const INDEXABLE = import.meta.env.VITE_INDEXABLE === 'true'
+/* Design preview: the callback form can be tried, but nothing is sent. */
+const DEMO = import.meta.env.VITE_DEMO !== 'false'
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
@@ -291,6 +293,7 @@ function setError(field, message) {
   if (input && input.setAttribute) input.setAttribute('aria-invalid', message ? 'true' : 'false')
 }
 function clearErrors() {
+  formError.classList.remove('is-preview')
   $$('[data-err]', flow).forEach((el) => setError(el.dataset.err, ''))
   formError.hidden = true
   formError.textContent = ''
@@ -419,6 +422,13 @@ flow.addEventListener('submit', async (e) => {
   pcInput.value = local.value.postcode
   payload.postcode = local.value.postcode
 
+  if (DEMO) {
+    statusEl.textContent = ''
+    showFormError(`Preview only: nothing was sent. On the live site this would ask Watts to call ${local.value.phone} about a ${local.value.sizeName.toLowerCase()} for ${local.value.wasteName.toLowerCase()} at ${local.value.postcode}.`)
+    formError.classList.add('is-preview')
+    return
+  }
+
   setSending(true)
   let res, body = null
   try {
@@ -448,6 +458,7 @@ flow.addEventListener('submit', async (e) => {
     : 'We could not reach our server. Check your connection and try again, or call 0116 266 7497. Your details are still here.'))
 })
 
+if (DEMO) $('[data-preview-note]').hidden = false
 renderSizes()
 
 /* ---------- Go ---------- */

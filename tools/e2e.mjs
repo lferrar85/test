@@ -15,6 +15,8 @@ const DIST = new URL('../dist/', import.meta.url).pathname
 const SHOTS = new URL('../shots/', import.meta.url).pathname
 mkdirSync(SHOTS, { recursive: true })
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.webm': 'video/webm', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' }
+const DEMO = !readFileSync(DIST + 'index.html', 'utf8').includes('data-netlify')
+console.log(DEMO ? 'Checking the design preview build (enquiries off)' : 'Checking the live build (enquiries on)')
 const rewrites = new Set(readFileSync(DIST + '_redirects', 'utf8').trim().split('\n').map((l) => l.split(/\s+/)[0]))
 
 /* Mock Netlify Forms */
@@ -200,6 +202,27 @@ for (const [w, h] of [[375, 667], [390, 844], [768, 1024], [1440, 900]]) {
     assert.ok(await page.locator('[data-done]').isHidden())
   })
 
+  if (DEMO) {
+  await check(T('preview: notice shown, postcode result clears on edit, nothing is sent, details kept'), async () => {
+    assert.ok(await page.locator('[data-preview-note]').isVisible(), 'preview notice')
+    await page.fill('#q-postcode', 'LE4 9LG'); await page.click('[data-pc-check]')
+    assert.match(await page.textContent('[data-pc-msg]'), /LE4 9LG is an LE postcode/)
+    await page.fill('#q-postcode', 'ng1 1aa')
+    assert.equal(await page.textContent('[data-pc-msg]'), '')
+    await page.fill('#q-name', 'Test Person'); await page.fill('#q-phone', '0116 496 0000')
+    await pickWaste('wood'); await pickSize('10'); await page.locator('[name="road"]').check()
+    let posted = 0; page.on('request', (r) => { if (r.url().endsWith('/api/enquiry')) posted++ })
+    await page.locator('[data-submit]').click()
+    await page.waitForSelector('[data-form-error]:not([hidden])')
+    assert.match(await page.textContent('[data-form-error]'), /Preview only: nothing was sent.*0116 496 0000.*10 yard.*wood.*NG1 1AA/)
+    assert.equal(posted, 0); assert.equal(forms.received.length, 0)
+    assert.ok(await page.locator('[data-done]').isHidden())
+    assert.equal(await page.inputValue('#q-postcode'), 'NG1 1AA'); assert.equal(await page.inputValue('#q-name'), 'Test Person')
+    await page.screenshot({ path: `${SHOTS}e2e-${w}-preview-submit.png` })
+    await page.keyboard.press('Escape'); assert.equal(await page.locator('.drawer.is-open').count(), 0)
+  })
+
+  } else {
   await check(T('postcode: old result clears on edit; the value sent is the one on screen'), async () => {
     await page.fill('#q-postcode', 'LE4 9LG'); await page.click('[data-pc-check]')
     assert.match(await page.textContent('[data-pc-msg]'), /LE4 9LG is an LE postcode/)
@@ -236,6 +259,8 @@ for (const [w, h] of [[375, 667], [390, 844], [768, 1024], [1440, 900]]) {
     assert.ok(await page.locator('[data-fields]').isVisible()); assert.equal(await page.inputValue('#q-name'), '', 'form is fresh after a sent request')
     await page.keyboard.press('Escape'); assert.equal(await page.locator('.drawer.is-open').count(), 0)
   })
+
+  }
 
   await check(T('server rejects an invalid combination even if the page is bypassed'), async () => {
     const r = await page.request.post(BASE + '/api/enquiry', { headers: { Origin: BASE }, data: { waste: 'muck', size: '16', postcode: 'LE4 9LG', name: 'Test Person', phone: '0116 496 0000', elapsed: 9000, 'bot-field': '' } })

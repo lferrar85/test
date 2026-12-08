@@ -239,6 +239,9 @@ button { font: inherit; }
 .drawer__panel { height: 100dvh; }
 .drawer__fields { display: grid; gap: 1rem; }
 .drawer__fields[hidden], .drawer__done[hidden] { display: none; }
+.drawer__preview { background: #fff6d6; border: 2px solid var(--yellow); border-radius: 12px; padding: 0.7rem 0.9rem; font-size: 0.95rem; }
+.drawer__preview[hidden] { display: none; }
+.drawer__errors.is-preview { background: #fff6d6; border-color: var(--yellow); color: var(--ink); font-weight: 600; }
 .drawer__intro { color: var(--grey); font-size: 0.95rem; }
 .drawer__errors { background: #fdecea; border: 2px solid #c62a2a; color: #8f1d1d; border-radius: 12px; padding: 0.7rem 0.9rem; font-weight: 700; font-size: 0.95rem; }
 .drawer__errors[hidden] { display: none; }

@@ -41,6 +41,14 @@ function against a local stand-in for Netlify Forms, so nothing is sent anywhere
 
 ## Enquiry form
 
+The default build is a **design preview**: the callback form can be tried, but it
+shows "Enquiries are switched off", sends nothing, and the Netlify form is not
+registered. Build with `ENQUIRIES=live npm run build` (or set `ENQUIRIES=live`
+in Netlify) to turn enquiries on. `npm run e2e` checks whichever build is in `dist/`.
+
+With enquiries on:
+
+
 1. The drawer posts JSON to `/api/enquiry` (`netlify/functions/enquiry.mjs`).
 2. The function checks the origin, a honeypot field and a minimum fill time,
    validates every field with the same rules as the browser (`src/enquiry.js`),
