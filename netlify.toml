@@ -1,0 +1,22 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Same major version the checks were run on
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Search settings. Leave as they are for the preview site: with no SITE_URL the
+# build writes a noindex header and a robots.txt that blocks crawlers.
+# For launch, set both in the Netlify dashboard (Site configuration, Environment
+# variables) or uncomment here once the production domain is confirmed:
+# [context.production.environment]
+#   SITE_URL = "https://www.example.co.uk"
+#   SITE_INDEXABLE = "true"
+#
+# robots.txt, sitemap.xml, _headers and _redirects are generated at build time
+# by tools/site-files.mjs (see vite.config.js).
