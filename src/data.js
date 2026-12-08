@@ -70,3 +70,38 @@ export const coverSize = (t) => (t.sizes.includes('8') ? '8' : t.sizes[t.sizes.l
 
 /* Image for a type at a size. Roll-on/off is shown empty, whatever the waste. */
 export const skipImg = (t, id) => (id === 'roro' ? '/media/skips/size-roro.webp' : id === 'sealed' ? '/media/skips/p-asbestos-sealed.webp' : `/media/skips/p-${t.id}-${id}.webp`)
+
+/* ---------- Business details ----------
+   Name, address and main phone number match several public listings.
+   Opening hours come from an old directory listing: confirm with the yard. */
+export const BUSINESS = {
+  name: 'T. Watts Scrap Metal Merchants Ltd',
+  street: 'Barkby Road',
+  town: 'Leicester',
+  postcode: 'LE4 9LG',
+  phone: '0116 266 7497',
+  phoneHref: 'tel:+441162667497',
+}
+
+/* Opening hours by weekday (0 = Sunday). null = closed. */
+export const HOURS = { 0: null, 1: ['07:30', '16:30'], 2: ['07:30', '16:30'], 3: ['07:30', '16:30'], 4: ['07:30', '16:30'], 5: ['07:30', '16:30'], 6: ['07:30', '11:30'] }
+
+/* Confirmed exceptions, keyed by date: null for closed, or [open, close].
+   Add bank holidays and Christmas closures here once the yard confirms them,
+   for example '2026-12-25': null. Nothing is assumed until then. */
+export const HOLIDAYS = {}
+
+/* Today's hours at the yard, worked out in UK time whatever the visitor's clock says. */
+export function todaysHours(now = new Date()) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now).map((p) => [p.type, p.value]))
+  const date = `${parts.year}-${parts.month}-${parts.day}`
+  const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday)
+  const hours = date in HOLIDAYS ? HOLIDAYS[date] : HOURS[day]
+  return { date, day, hours, label: hours ? `Today's hours ${hours[0]} – ${hours[1]}` : 'Closed today' }
+}
+
+/* Every page address on the site, for the sitemap, redirects and checks. */
+export function allRoutes() {
+  const slug = (id) => (id === 'sealed' ? 'sealed-container' : sizeSlug(SIZES[id]))
+  return ['/', '/skips', ...TYPES.flatMap((t) => [`/skips/${t.slug}`, ...t.sizes.map((id) => `/skips/${t.slug}/${slug(id)}`)]), '/privacy']
+}

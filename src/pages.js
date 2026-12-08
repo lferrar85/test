@@ -1,4 +1,4 @@
-import { TYPES, SIZES, SEALED, typeBy, sizeFor, sizeSlug, sizeTitle, coverSize, skipImg } from './data.js'
+import { TYPES, SIZES, SEALED, BUSINESS, typeBy, sizeFor, sizeSlug, sizeTitle, coverSize, skipImg } from './data.js'
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 const SITE = 'Watts Skip Hire & Scrap Metal, Leicester'
@@ -53,12 +53,12 @@ const typeFaq = (t) => [
   [`What can I put in a ${t.name.toLowerCase()} skip?`, list(t.yes)],
   [`What can't I put in a ${t.name.toLowerCase()} skip?`, list(t.no)],
   [`Which size ${t.name.toLowerCase()} skip do I need?`, t.sizes.includes('sealed') ? '<p>Asbestos is arranged by phone, and we choose the container to suit the job. Ring us on 0116 266 7497.</p>' : `<p>${t.sizes.filter((x) => x !== 'roro').map((x) => `A <b>${SIZES[x].yd} yard</b> (${SIZES[x].m3} m³) skip suits ${SIZES[x].use.charAt(0).toLowerCase() + SIZES[x].use.slice(1)}`).join('<br/>')}</p>`],
-  ['Can the skip go on the road?', '<p>Yes, with a council permit. We arrange it for you and add it to the price: tick the box on your quote request.</p>'],
+  ['Can the skip go on the road?', '<p>Yes, with a council permit. We arrange it for you and add it to the price: tick the box on your callback request.</p>'],
 ]
 
 const FAQ = [
   ['How full can I fill the skip?', 'Level with the top, and no higher. Anything sticking out above the sides is unsafe on the road and the driver can refuse to lift it, so pile heavy items low and fill the gaps with lighter waste.'],
-  ['Can the skip go on the road?', 'Yes, with a council permit. We arrange this and add it to the price: tick the box on your quote request and we will sort it.'],
+  ['Can the skip go on the road?', 'Yes, with a council permit. We arrange this and add it to the price: tick the box on your callback request and we will sort it.'],
   ['What can never go in a skip?', 'Asbestos (it needs its own sealed container), gas bottles, paint and chemicals, tyres, fridges and freezers, batteries and liquids. If you are unsure, ring us before you load.'],
   ['What do the sizes mean?', 'Skip sizes are quoted in yards (a cubic yard is roughly 0.76 m³). Bin-bag counts are a rough guide only, because a bag of rubble and a bag of cushions are very different.'],
   ['Do you collect scrap metal?', 'Yes. Most people drive in and go over the weighbridge, and we pay by bank transfer the same day. For larger loads, vehicles or anything that needs dismantling, we will come to you.'],
@@ -71,6 +71,11 @@ const faq = () => `<section class="faq" id="faq"><div class="wrap faq__grid">
 </div></section>`
 
 /* ---------- Pages ---------- */
+export const HOME_META = {
+  title: 'Watts — Skip Hire & Scrap Metal, Leicester',
+  desc: 'Skip hire and scrap metal on Barkby Road, Leicester. Skips from 4 yard to roll-on/roll-off for every kind of waste. Request a callback for a price, or bring your scrap to the weighbridge.',
+}
+
 export function homeTypes() {
   return TYPES.map((t, i) => typeCard(t, i)).join('')
 }
@@ -114,7 +119,7 @@ export function typePage(t) {
           <p class="tp__call">Not sure which skip you need? <a href="tel:+441162667497">Ring 0116 266 7497</a> and we'll talk it through.</p></aside>
       </div>
       <section class="seo"><h2>${esc(t.name)} skips in Leicester</h2>
-        <p>${esc(t.about)} We deliver across Leicester and Leicestershire from our yard on Barkby Road, usually the next working day. Prices depend on your postcode and any permit, so enter yours on the skip page or give us a ring.</p>
+        <p>${esc(t.about)} We deliver across Leicester and Leicestershire from our yard on Barkby Road, usually the next working day. Prices depend on your postcode and any permit, so request a callback from the skip page or give us a ring and we will confirm the price.</p>
         <h3>Frequently asked questions</h3>${acc(typeFaq(t))}</section>
     </div></div>`,
   }
@@ -131,10 +136,10 @@ export function productPage(t, id) {
     : [['Capacity', id === 'roro' ? `${s.m3} m³ (30–40 yard)` : `${s.yd} yard · ${s.m3} m³`], ['Approx. size (L × W × H)', s.dims], ['Holds roughly', `${s.bags} bin bags`], ['Best for', s.use]]
   const ticks = sealed
     ? ['Arranged by phone with the paperwork sorted', 'Closed, lockable container with hazard label', 'Licensed to take asbestos by arrangement']
-    : ['Delivered next working day to LE postcodes', 'Council permits arranged for roadside skips', 'We ring back with a price and a slot. Nothing is charged online']
+    : ['We aim for next working day in LE postcodes, subject to availability', 'Council permits arranged for roadside skips', 'We call you back to confirm the price and a slot. Nothing is charged online']
   return {
     title: `${title} | ${SITE}`,
-    desc: `${title}, hired in Leicester. ${s.use} Get a price for your postcode.`,
+    desc: sealed ? 'Sealed, lockable asbestos container from Watts in Leicester, arranged by phone. Request a callback and we will confirm the details.' : `${title} from Watts in Leicester. ${s.use} Check your postcode and request a callback for a price.`,
     html: `<div class="inner"><div class="wrap">
       ${crumbs([['Home', '/'], ['Skips', '/skips'], [t.name, `/skips/${t.slug}`], [sealed ? 'Sealed container' : sizeTitle(s)]])}
       <div class="pdp">
@@ -142,21 +147,21 @@ export function productPage(t, id) {
           <img class="pdp__photo is-photo" src="/media/waste/${t.id}.jpg" alt="${esc(t.name)}, real photo" onerror="this.remove()" /></div>
         <div class="pdp__info">
           <h1 class="pdp__title">${esc(title)}</h1>
-          <p class="pdp__from">${sealed ? 'Price on request' : 'Price from your postcode'}</p>
+          <p class="pdp__from">${sealed ? 'Arranged by phone' : 'Price confirmed by phone'}</p>
           <div class="buy" data-buy>
-            <p class="buy__title">${sealed ? 'Asbestos is arranged by phone. Please ring us, or request a call back.' : 'Pricing and availability depend on your location. Please enter your postcode for an accurate price.'}</p>
-            ${sealed ? '' : `<div class="buy__row"><input id="pc" type="text" aria-label="Delivery postcode" autocomplete="postal-code" placeholder="E.G LE4 9LG" maxlength="8" data-buy-pc /><button class="btn btn--yellow" type="button" data-buy-check>Check</button></div>
-            <p class="buy__msg" data-buy-msg aria-live="polite"></p>`}
+            <p class="buy__title">${sealed ? 'Asbestos is arranged by phone. Please ring us, or request a callback.' : 'Price and availability depend on where you are. Check your postcode is in our usual delivery area, then request a callback and we will confirm both.'}</p>
+            ${sealed ? '' : `<div class="buy__row"><input id="pc" type="text" aria-label="Delivery postcode" autocomplete="postal-code" placeholder="E.G LE4 9LG" maxlength="10" data-buy-pc /><button class="btn btn--yellow" type="button" data-buy-check>Check area</button></div>
+            <p class="buy__msg" data-buy-msg role="status"></p>`}
           </div>
           <ul class="ticks">${ticks.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
           <div class="pdp__cta">
-            <button class="btn btn--blue btn--lg" type="button" data-quote data-qtype="${t.id}" data-qsize="${id}" data-buy-go>${sealed ? 'Request a call back' : 'Get a price'}</button>
+            <button class="btn btn--blue btn--lg" type="button" data-quote data-qtype="${t.id}" data-qsize="${id}" data-buy-go>Request a callback</button>
             <a class="buy__tel" href="tel:+441162667497">Or call 0116 266 7497</a>
           </div>
           ${acc([
             [`What can I put in my skip?`, yesno(t), true],
             ['Skip size', `<dl class="specs specs--in">${spec.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`],
-            ['Permits and placing the skip', '<p>On your own land you can put a skip anywhere it fits. On the road it needs a council permit, which we arrange and add to the price. Tick the box on your quote request and we will sort it.</p>'],
+            ['Permits and placing the skip', '<p>On your own land you can put a skip anywhere it fits. On the road it needs a council permit, which we arrange and add to the price. Tick the box on your callback request and we will sort it.</p>'],
             ['How full can I fill it?', '<p>Level with the top, never higher. An overloaded skip cannot be lifted safely, and the driver can refuse to take it. Put heavy items low and fill the gaps with lighter waste.</p>'],
           ])}
         </div>
@@ -167,8 +172,43 @@ export function productPage(t, id) {
   }
 }
 
+export function privacyPage({ draft = true } = {}) {
+  return {
+    title: `Privacy | ${SITE}`,
+    desc: 'How Watts uses the details you send when you ask for a skip hire callback: what we collect, why, who receives it and how to contact us about it.',
+    html: `<div class="inner"><div class="wrap">
+      ${crumbs([['Home', '/'], ['Privacy']])}
+      <header class="page-head"><h1 class="h1" data-split>Privacy</h1>
+        <p class="page-head__lead">This page explains what happens to the details you give us when you ask for a callback about a skip.</p></header>
+      <div class="prose">
+        ${draft ? '<p class="prose__draft"><b>Draft for the owner to review.</b> The points marked “to be confirmed” need a decision from Watts before this site goes live.</p>' : ''}
+        <h2>Who we are</h2>
+        <p>${esc(BUSINESS.name)}, ${esc(BUSINESS.street)}, ${esc(BUSINESS.town)} ${esc(BUSINESS.postcode)}. We decide how your details are used. You can reach us on <a href="${BUSINESS.phoneHref}">${esc(BUSINESS.phone)}</a>, or by post at the address above. <span class="tbc">A contact email address for privacy requests is to be confirmed.</span></p>
+        <h2>What we collect</h2>
+        <p>When you send the callback form we receive exactly what you enter:</p>
+        <ul><li>the type of waste and the skip size you chose</li><li>the delivery postcode</li><li>your name and phone number</li><li>your preferred date, if you gave one</li><li>whether the skip would stand on the road</li></ul>
+        <p>We do not ask for payment details, and nothing is charged through this website. If you phone us instead, this page does not cover that call.</p>
+        <h2>Why we use it</h2>
+        <p>Only to deal with your request: to call you back, check we can deliver to your postcode, and give you a price and a delivery slot. We rely on our legitimate interest in answering an enquiry you have made, and on taking steps at your request before you hire a skip. We do not use your details for marketing, and we do not sell them.</p>
+        <h2>Who receives it</h2>
+        <ul>
+          <li><b>Watts staff</b> who handle skip enquiries. The form is delivered to a Watts email inbox. <span class="tbc">Which inbox is to be confirmed.</span></li>
+          <li><b>Netlify</b>, the company that hosts this website. Its servers check the form, store the submission in our Netlify account and send us the notification email. Netlify also runs automatic spam filtering on form submissions, which uses a service called Akismet. Netlify is based in the United States.</li>
+          <li><b>Google</b>, because the site's typefaces are loaded from Google Fonts. Your browser contacts Google to fetch them, which shows Google your IP address. Nothing you type in the form is sent to Google.</li>
+        </ul>
+        <h2>Cookies and tracking</h2>
+        <p>This website does not set cookies and has no analytics or advertising trackers.</p>
+        <h2>How long we keep it</h2>
+        <p class="tbc">To be confirmed by Watts: how long enquiries are kept in the email inbox and in the Netlify account, and who deletes them.</p>
+        <h2>Your rights</h2>
+        <p>You can ask us for a copy of the details we hold about you, ask us to correct or delete them, or object to how we use them. Contact us using the details above. If you are unhappy with our answer you can complain to the Information Commissioner's Office at ico.org.uk.</p>
+      </div>
+    </div></div>`,
+  }
+}
+
 export function notFound() {
-  return { title: `Page not found | ${SITE}`, desc: '', html: `<div class="inner"><div class="wrap"><header class="page-head"><h1 class="h1">Page not found</h1><p class="page-head__lead">That page has moved or never existed. <a href="/skips">Browse our skips</a> or <a href="/">go home</a>.</p></header></div></div>` }
+  return { title: `Page not found | ${SITE}`, desc: 'This page could not be found on the Watts skip hire website.', noindex: true, html: `<div class="inner"><div class="wrap"><header class="page-head"><h1 class="h1">Page not found</h1><p class="page-head__lead">That page has moved or never existed. <a href="/skips">Browse our skips</a> or <a href="/">go home</a>.</p></header></div></div>` }
 }
 
 export { typeBy, sizeFor, TYPES, SIZES, SEALED, sizeSlug }
