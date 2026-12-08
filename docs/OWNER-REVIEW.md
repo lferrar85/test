@@ -14,7 +14,7 @@ listings, industry norms or working assumptions.
 | 4 | **How long enquiries are kept**, in the inbox and in Netlify, and who deletes them. | Privacy page |
 | 5 | **Privacy contact**: the email address for privacy requests, and the exact legal name and registered address of the business. | Privacy page, footer |
 | 6 | **Holiday closures** (bank holidays, Christmas). None are assumed. | `HOLIDAYS` in `src/data.js` |
-| 7 | **Hero video.** The current film is another firm's promotional footage, used as a placeholder. It must be replaced with Watts' own before launch. | `public/media/hero.*` |
+| 7 | **Hero media.** The other firm's footage has been removed; the hero now has a plain branded background. Supply Watts-owned photos or film, with confirmation that Watts owns them, if you want imagery there. | `index.html` `.hero__stage` |
 | 8 | **Prices.** None are shown. Say if you want "from" prices added. | Product pages |
 
 ## 2. Statements on the site that need your approval

@@ -79,10 +79,12 @@ Generated at build time by `tools/site-files.mjs`: `robots.txt`, `sitemap.xml`,
   the sitemap, writes canonical links and adds the site address to the
   structured data.
 
-## Hero video
+## Hero background
 
-`public/media/hero.mp4` and `hero.webm` are **placeholder footage from another
-firm's promotional film** and must be replaced with Watts' own before launch.
+The hero uses a branded static background (CSS, `.hero__bg`). The earlier
+placeholder film was another firm's footage and has been removed. When Watts
+supplies photography or film it owns, add it inside `.hero__stage` as
+`<video class="hero__video">` or `<img class="hero__video">`.
 
 ## Owner decisions
 

@@ -93,12 +93,9 @@
     <!-- HERO: the Watts lorry drives in; scroll and it drops the skip -->
     <section class="hero" data-hero>
       <div class="hero__stage">
-        <video class="hero__video" autoplay muted loop playsinline preload="auto" poster="/media/hero-poster.jpg" aria-hidden="true">
-          <!-- PLACEHOLDER footage (not Watts). Replace with Watts' own film: same filename, 1280px wide, under 5 MB. -->
-          <source src="/media/hero.webm" type="video/webm" />
-          <source src="/media/hero.mp4" type="video/mp4" />
-        </video>
-        <div class="hero__grade" aria-hidden="true"></div>
+        <!-- Branded static background. Replace with Watts-owned photography or film once supplied:
+             add <video class="hero__video"> or <img class="hero__video"> here; the CSS already covers it. -->
+        <div class="hero__bg" aria-hidden="true"><svg viewBox="0 0 690 290"><use href="#logo" /></svg></div>
 
         <div class="hero__copy">
           <div class="hero__state is-on" data-state="0">
