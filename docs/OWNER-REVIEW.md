@@ -58,3 +58,47 @@ confirm the reviews are still published under those names, and decide whether
 you are content to display reviewers' names. Reviews shown: David Parker,
 Matthew Dunne, Maciej Benedyczak, Steve Phillips (cut before a complaint about
 a pothole), Angela Joesbury, Ash Bash, Paul Carder, Nicholas Ball.
+
+## 4. Direct submissions to Netlify Forms (review)
+
+**How the queue can be reached.** Accepted enquiries reach the `skip-enquiry`
+form in two ways:
+
+1. Through the site: the drawer posts to `/api/enquiry`, the function validates
+   it, then submits it to `skip-enquiry`. This is the only route the site uses.
+2. Directly: Netlify Forms accepts a POST to the site with
+   `form-name=skip-enquiry` from anyone, without going through the function.
+   This is how Netlify Forms works and cannot be switched off while the form
+   exists.
+
+**Can an invalid waste/size combination get in?** Yes, by route 2. A direct
+post skips every check the function makes: the catalogue combination, postcode
+format, phone format, date range, origin check, minimum fill time and the
+function's rate limit. It lands in the same submissions list and triggers the
+same notification email. Netlify keeps only the field names declared in the
+static form, but the values can be any text, so "Soil & muck" with
+"16 yard", or free text, can appear.
+
+**What still protects that route.**
+- The honeypot: a direct post that fills `bot-field` is treated as spam by
+  Netlify and does not notify.
+- Netlify's own spam filter (Akismet) on form submissions.
+- Netlify's plan limits on submissions per month.
+
+**Practical effect.** Every enquiry is a request for a phone call, not a
+booking or payment. A bad direct submission means at worst a wasted call or a
+spam message in the inbox. It cannot book a skip, take money or change prices.
+Most likely sources are spam bots, which the honeypot and spam filter mostly
+catch; a person would have to deliberately bypass the site to send an
+impossible combination.
+
+**Options to close it (each needs a decision):**
+- *Mark verified enquiries.* The function adds a field such as `checked-by-site`
+  containing a secret value stored as a Netlify environment variable. Direct
+  posts cannot know the value, so staff can tell them apart in the inbox. Needs
+  one environment variable set in Netlify. Does not stop the email being sent.
+- *Stop using Netlify Forms as the store.* The function sends the email itself
+  through an email provider, or stores enquiries in Netlify Blobs and notifies,
+  and the static form is removed so there is no direct route. Needs a choice of
+  provider, an API key, and a rewrite of the privacy page's "who receives it".
+- *Accept the current position* until launch, given the low practical risk.
